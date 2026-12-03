@@ -83,14 +83,14 @@ def nvidia_model():
     model.add(Conv2D(48, (5,5), strides=(2,2), activation="elu"))
     model.add(Conv2D(64, (3,3), activation="elu"))
     model.add(Conv2D(64, (3,3), activation="elu"))
-    model.add(Dropout(0.5))
+    #model.add(Dropout(0.5))
     model.add(Flatten())
     model.add(Dense(100, activation="elu"))
-    model.add(Dropout(0.5))
+    #model.add(Dropout(0.5))
     model.add(Dense(50, activation="elu"))
-    model.add(Dropout(0.5))
+    #model.add(Dropout(0.5))
     model.add(Dense(10, activation="elu"))
-    model.add(Dropout(0.5))
+    #model.add(Dropout(0.5))
     model.add(Dense(1))
     optimizer = Adam(learning_rate = 0.001)
     model.compile(loss='mse', optimizer = optimizer)
@@ -154,15 +154,18 @@ def split_data(data):
 def load_steering_img(datadir, data):
     image_path = []
     steerings = []
+    correction = 0.2
     for i in range(len(data)):
         indexed_data = data.iloc[i]
         center, left, right = indexed_data['center'], indexed_data['left'], indexed_data['right']
+        steering = float(indexed_data['steering'])
+        
         image_path.append(os.path.join(datadir, center.strip()))
+        steerings.append(steering)
         image_path.append(os.path.join(datadir, left.strip()))
+        steerings.append(steering + correction)
         image_path.append(os.path.join(datadir, right.strip()))
-        steerings.append(float(indexed_data['steering']))
-        steerings.append(float(indexed_data['steering']))
-        steerings.append(float(indexed_data['steering']))
+        steerings.append(steering - correction)
     image_paths = np.asarray(image_path)
     steerings = np.asarray(steerings)
     return image_paths, steerings     
@@ -222,7 +225,7 @@ def zoom(image_to_zoom):
     return z_image
 
 def pan(image_to_pan):
-    pan_func = iaa.Affine(translate_percent={"x":(-0.1, 0.1), "y":(-0.1, 0.1)})
+    pan_func = iaa.Affine(translate_percent={"y":(-0.1, 0.1)})
     pan_image = pan_func.augment_image(image_to_pan)
     return pan_image
 
